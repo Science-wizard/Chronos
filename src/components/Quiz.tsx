@@ -1,6 +1,6 @@
 import { useState } from "react";
+import { CheckCircle2, Circle, RotateCcw, Brain } from "lucide-react";
 import { quizQuestions } from "../data/content";
-import { CheckIcon } from "./Icons";
 
 interface QuizProps {
   savedScore: number | null;
@@ -20,104 +20,89 @@ export function Quiz({ savedScore, onSaveScore }: QuizProps) {
     onSaveScore(score);
   };
 
-  const reset = () => {
-    setAnswers({});
-    setSubmitted(false);
-  };
+  const reset = () => { setAnswers({}); setSubmitted(false); };
 
   return (
-    <section id="quiz" className="py-20 sm:py-28">
-      <div className="mx-auto max-w-4xl px-5 sm:px-8">
-        <div className="max-w-2xl mb-12">
-          <p className="text-sm font-semibold tracking-wide text-accent-deep uppercase mb-4">Knowledge check</p>
-          <h2 className="font-serif text-4xl sm:text-5xl tracking-tight text-ink text-balance">
-            Test what you've <span className="italic">learned</span>
-          </h2>
-          <p className="mt-5 text-lg text-ink-soft leading-relaxed">
-            Five quick questions covering the core concepts. No pressure — it's a learning tool, not a grade.
-          </p>
-          {savedScore !== null && !submitted && (
-            <p className="mt-3 text-sm text-ink-muted">
-              Your last score: <span className="font-semibold text-ink">{savedScore}/{quizQuestions.length}</span>
-            </p>
-          )}
+    <section className="space-y-6">
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg bg-accent-soft text-accent flex items-center justify-center"><Brain size={18} /></div>
+          <div>
+            <p className="text-xs font-medium tracking-wide text-text-muted uppercase">Knowledge check</p>
+            <h3 className="text-lg font-semibold">Test your understanding</h3>
+          </div>
         </div>
+        {savedScore !== null && !submitted && (
+          <span className="text-xs text-text-muted">Last score: <span className="text-text-primary font-medium">{savedScore}/{quizQuestions.length}</span></span>
+        )}
+      </div>
 
-        <div className="space-y-6">
-          {quizQuestions.map((q, qi) => {
-            const selected = answers[q.id];
-            const isCorrect = selected === q.correct;
-            return (
-              <div key={q.id} className="bg-white rounded-2xl border border-line/70 p-6 sm:p-7">
-                <p className="text-xs font-bold tracking-widest text-ink-muted mb-2">QUESTION {qi + 1}</p>
-                <h3 className="text-lg font-semibold text-ink mb-4">{q.question}</h3>
-                <div className="space-y-2">
-                  {q.options.map((opt, oi) => {
-                    const chosen = selected === oi;
-                    let style = "border-line/70 hover:border-ink/25 hover:bg-paper/60";
-                    if (submitted) {
-                      if (oi === q.correct) style = "border-sage bg-sage-soft/50 text-ink";
-                      else if (chosen) style = "border-accent/40 bg-accent-soft/40 text-ink";
-                      else style = "border-line/50 opacity-60";
-                    } else if (chosen) {
-                      style = "border-accent bg-accent-soft/30 text-ink";
-                    }
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        disabled={submitted}
-                        onClick={() => setAnswers((a) => ({ ...a, [q.id]: oi }))}
-                        className={`w-full text-left px-4 py-3 rounded-xl border text-sm sm:text-base transition-colors flex items-center gap-3 ${style}`}
-                      >
-                        <span className={`w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${
-                          chosen ? "border-current" : "border-line"
-                        }`}>
-                          {submitted && oi === q.correct ? <CheckIcon className="w-4 h-4" /> : String.fromCharCode(65 + oi)}
-                        </span>
-                        <span>{opt}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {submitted && (
-                  <p className={`mt-4 text-sm leading-relaxed ${isCorrect ? "text-sage" : "text-ink-soft"}`}>
-                    <span className="font-semibold">{isCorrect ? "Correct." : "Not quite."}</span> {q.explanation}
-                  </p>
-                )}
+      <div className="space-y-4">
+        {quizQuestions.map((q, qi) => {
+          const selected = answers[q.id];
+          const isCorrect = selected === q.correct;
+          return (
+            <div key={q.id} className="panel p-5 sm:p-6">
+              <p className="text-[11px] font-semibold tracking-widest text-text-muted mb-2">QUESTION {qi + 1}</p>
+              <h4 className="text-base font-medium text-text-primary mb-4">{q.question}</h4>
+              <div className="space-y-2">
+                {q.options.map((opt, oi) => {
+                  const chosen = selected === oi;
+                  let cls = "border-border hover:border-accent/40 hover:bg-surface-hover text-text-secondary";
+                  if (submitted) {
+                    if (oi === q.correct) cls = "border-success/30 bg-success-soft/40 text-text-primary";
+                    else if (chosen) cls = "border-error/30 bg-error-soft/30 text-text-primary";
+                    else cls = "border-border-subtle opacity-50 text-text-muted";
+                  } else if (chosen) {
+                    cls = "border-accent/40 bg-accent-soft/30 text-text-primary";
+                  }
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      disabled={submitted}
+                      onClick={() => setAnswers((a) => ({ ...a, [q.id]: oi }))}
+                      className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors flex items-center gap-3 ${cls}`}
+                    >
+                      <span className="shrink-0 text-text-muted">
+                        {submitted && oi === q.correct ? <CheckCircle2 size={18} className="text-success" /> : chosen ? <CheckCircle2 size={18} className={submitted ? "text-error" : "text-accent"} /> : <Circle size={18} />}
+                      </span>
+                      <span>{opt}</span>
+                    </button>
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
+              {submitted && (
+                <p className={`mt-4 text-sm leading-relaxed ${isCorrect ? "text-success" : "text-text-secondary"}`}>
+                  <span className="font-medium">{isCorrect ? "Correct." : "Not quite."}</span> {q.explanation}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          {!submitted ? (
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={!allAnswered}
-              className="px-7 py-3.5 rounded-full font-semibold bg-ink text-paper hover:bg-accent-deep transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              Check answers
+      <div className="flex flex-wrap items-center gap-3">
+        {!submitted ? (
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={!allAnswered}
+            className="px-5 py-2.5 rounded-lg font-medium text-sm bg-accent text-bg hover:bg-[#9B9CF8] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            Check answers
+          </button>
+        ) : (
+          <>
+            <div className="px-4 py-2.5 rounded-lg bg-surface border border-border text-sm font-medium">
+              Score: {score}/{quizQuestions.length}
+            </div>
+            <button type="button" onClick={reset} className="px-4 py-2.5 rounded-lg font-medium text-sm border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-colors inline-flex items-center gap-2">
+              <RotateCcw size={14} /> Try again
             </button>
-          ) : (
-            <>
-              <div className="px-6 py-3 rounded-full bg-paper-deep text-ink font-semibold">
-                Score: {score} / {quizQuestions.length}
-              </div>
-              <button
-                type="button"
-                onClick={reset}
-                className="px-6 py-3 rounded-full font-semibold border border-line text-ink-soft hover:text-ink hover:border-ink/30 transition-colors"
-              >
-                Try again
-              </button>
-            </>
-          )}
-          {!submitted && !allAnswered && (
-            <span className="text-sm text-ink-muted">Answer all questions to check your score.</span>
-          )}
-        </div>
+          </>
+        )}
+        {!submitted && !allAnswered && <span className="text-sm text-text-muted">Answer all questions to check your score.</span>}
       </div>
     </section>
   );
